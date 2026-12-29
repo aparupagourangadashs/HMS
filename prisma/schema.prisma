@@ -1,0 +1,369 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+enum Role {
+  ADMIN
+  ACCOUNTANT
+  RECEPTIONIST
+  PATHOLOGY
+}
+
+enum Gender {
+  MALE
+  FEMALE
+  TRANSGENDER
+}
+
+enum PaymentMode {
+  CASH
+  CARD
+  UPI
+}
+
+enum Relation {
+  FATHER_OF
+  MOTHER_OF
+  SON_OF
+  DAUGHTER_OF
+  HUSBAND_OF
+  WIFE_OF
+  GUARDIAN_OF
+}
+
+enum PatientType {
+  EMERGENCY
+  OPD_ADMISSION
+  GOVT_SCHEME
+}
+
+enum AdmissionStatus {
+  ADMITTED
+  DISCHARGED
+}
+
+enum OpBillStatus {
+  PAID
+  RETURNED
+}
+
+model User {
+  id             Int      @id @default(autoincrement())
+  name           String   @db.VarChar(120)
+  username       String   @unique @db.VarChar(60)
+  passwordHash   String   @db.VarChar(100)
+  gender         Gender?
+  role           Role
+  active         Boolean  @default(true)
+  // Bumped on password change/deactivation so existing JWT sessions stop working.
+  sessionVersion Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  opVisits      OpVisit[]
+  admissions    IpAdmission[]
+  advances      Advance[]
+  opBills       OpBill[]
+  consultations Consultation[]
+  finalBills    FinalBill[]
+  auditLogs     AuditLog[]
+}
+
+model Department {
+  id        Int      @id @default(autoincrement())
+  name      String   @unique @db.VarChar(120)
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  doctors     Doctor[]
+  tests       Test[]
+  opVisits    OpVisit[]
+  admissions  IpAdmission[]
+  opBillItems OpBillItem[]
+}
+
+model Doctor {
+  id             Int        @id @default(autoincrement())
+  name           String     @db.VarChar(120)
+  departmentId   Int
+  department     Department @relation(fields: [departmentId], references: [id])
+  mobile         String?    @db.VarChar(15)
+  pan            String?    @db.VarChar(10)
+  specialization String?    @db.VarChar(120)
+  active         Boolean    @default(true)
+  createdAt      DateTime   @default(now())
+
+  opVisits      OpVisit[]
+  admissions    IpAdmission[]
+  consultations Consultation[]
+  billDoctors   FinalBillDoctor[]
+}
+
+model RoomType {
+  id         Int            @id @default(autoincrement())
+  name       String         @unique @db.VarChar(60)
+  active     Boolean        @default(true)
+  categories RoomCategory[]
+}
+
+model RoomCategory {
+  id         Int      @id @default(autoincrement())
+  roomTypeId Int
+  roomType   RoomType @relation(fields: [roomTypeId], references: [id])
+  name       String   @db.VarChar(60)
+  active     Boolean  @default(true)
+  rooms      Room[]
+
+  @@unique([roomTypeId, name])
+}
+
+model Room {
+  id                    Int          @id @default(autoincrement())
+  categoryId            Int
+  category              RoomCategory @relation(fields: [categoryId], references: [id])
+  number                String       @unique @db.VarChar(20)
+  dailyCharge           Decimal      @db.Decimal(12, 2)
+  active                Boolean      @default(true)
+  // Unique so a bed can only be held by one admission, even under concurrent requests.
+  occupiedByAdmissionId Int?         @unique
+
+  admissions IpAdmission[]
+}
+
+model Test {
+  id           Int        @id @default(autoincrement())
+  departmentId Int
+  department   Department @relation(fields: [departmentId], references: [id])
+  name         String     @db.VarChar(120)
+  unit         String?    @db.VarChar(40)
+  normalValue  String?    @db.VarChar(120)
+  amount       Decimal    @db.Decimal(12, 2)
+  active       Boolean    @default(true)
+
+  billItems OpBillItem[]
+
+  @@unique([departmentId, name])
+}
+
+model Drug {
+  id          Int     @id @default(autoincrement())
+  name        String  @unique @db.VarChar(120)
+  route       String? @db.VarChar(60)
+  dosage      String? @db.VarChar(60)
+  frequency   String? @db.VarChar(60)
+  duration    String? @db.VarChar(60)
+  instruction String? @db.VarChar(255)
+  active      Boolean @default(true)
+}
+
+model Patient {
+  id               Int       @id @default(autoincrement())
+  uhid             String    @unique @db.VarChar(20)
+  name             String    @db.VarChar(120)
+  age              Int
+  gender           Gender
+  mobile           String    @db.VarChar(15)
+  address          String?   @db.VarChar(255)
+  guardianRelation Relation?
+  guardianName     String?   @db.VarChar(120)
+  createdAt        DateTime  @default(now())
+
+  opVisits   OpVisit[]
+  admissions IpAdmission[]
+  opBills    OpBill[]
+
+  @@index([mobile])
+  @@index([name])
+}
+
+model OpVisit {
+  id           Int        @id @default(autoincrement())
+  opNo         String     @unique @db.VarChar(20)
+  patientId    Int
+  patient      Patient    @relation(fields: [patientId], references: [id])
+  doctorId     Int
+  doctor       Doctor     @relation(fields: [doctorId], references: [id])
+  departmentId Int
+  department   Department @relation(fields: [departmentId], references: [id])
+  visitAt      DateTime
+  createdById  Int
+  createdBy    User       @relation(fields: [createdById], references: [id])
+  createdAt    DateTime   @default(now())
+
+  consultations Consultation[]
+  opBills       OpBill[]
+
+  @@index([visitAt])
+}
+
+model IpAdmission {
+  id           Int             @id @default(autoincrement())
+  ipNo         String          @unique @db.VarChar(20)
+  patientId    Int
+  patient      Patient         @relation(fields: [patientId], references: [id])
+  doctorId     Int
+  doctor       Doctor          @relation(fields: [doctorId], references: [id])
+  departmentId Int
+  department   Department      @relation(fields: [departmentId], references: [id])
+  roomId       Int
+  room         Room            @relation(fields: [roomId], references: [id])
+  referredBy   String          @default("SELF") @db.VarChar(120)
+  patientType  PatientType
+  admittedAt   DateTime
+  dischargedAt DateTime?
+  status       AdmissionStatus @default(ADMITTED)
+  createdById  Int
+  createdBy    User            @relation(fields: [createdById], references: [id])
+  createdAt    DateTime        @default(now())
+
+  advances  Advance[]
+  finalBill FinalBill?
+
+  @@index([admittedAt])
+  @@index([status])
+}
+
+model Advance {
+  id          Int         @id @default(autoincrement())
+  receiptNo   String      @unique @db.VarChar(20)
+  admissionId Int
+  admission   IpAdmission @relation(fields: [admissionId], references: [id])
+  amount      Decimal     @db.Decimal(12, 2)
+  mode        PaymentMode
+  paidAt      DateTime
+  remarks     String?     @db.VarChar(255)
+  createdById Int
+  createdBy   User        @relation(fields: [createdById], references: [id])
+  createdAt   DateTime    @default(now())
+
+  @@index([paidAt])
+}
+
+model OpBill {
+  id           Int          @id @default(autoincrement())
+  billNo       String       @unique @db.VarChar(20)
+  patientId    Int
+  patient      Patient      @relation(fields: [patientId], references: [id])
+  opVisitId    Int?
+  opVisit      OpVisit?     @relation(fields: [opVisitId], references: [id])
+  mode         PaymentMode
+  paidAt       DateTime
+  gross        Decimal      @db.Decimal(12, 2)
+  discount     Decimal      @db.Decimal(12, 2)
+  net          Decimal      @db.Decimal(12, 2)
+  status       OpBillStatus @default(PAID)
+  returnedAt   DateTime?
+  returnReason String?      @db.VarChar(255)
+  createdById  Int
+  createdBy    User         @relation(fields: [createdById], references: [id])
+  createdAt    DateTime     @default(now())
+
+  items OpBillItem[]
+
+  @@index([paidAt])
+}
+
+model OpBillItem {
+  id           Int        @id @default(autoincrement())
+  billId       Int
+  bill         OpBill     @relation(fields: [billId], references: [id], onDelete: Cascade)
+  testId       Int
+  test         Test       @relation(fields: [testId], references: [id])
+  departmentId Int
+  department   Department @relation(fields: [departmentId], references: [id])
+  testName     String     @db.VarChar(120)
+  amount       Decimal    @db.Decimal(12, 2)
+  discount     Decimal    @db.Decimal(12, 2)
+  net          Decimal    @db.Decimal(12, 2)
+}
+
+model Consultation {
+  id          Int         @id @default(autoincrement())
+  receiptNo   String      @unique @db.VarChar(20)
+  opVisitId   Int
+  opVisit     OpVisit     @relation(fields: [opVisitId], references: [id])
+  doctorId    Int
+  doctor      Doctor      @relation(fields: [doctorId], references: [id])
+  head        String      @db.VarChar(80)
+  amount      Decimal     @db.Decimal(12, 2)
+  discount    Decimal     @db.Decimal(12, 2)
+  net         Decimal     @db.Decimal(12, 2)
+  mode        PaymentMode
+  paidAt      DateTime
+  createdById Int
+  createdBy   User        @relation(fields: [createdById], references: [id])
+  createdAt   DateTime    @default(now())
+
+  @@index([paidAt])
+}
+
+model FinalBill {
+  id           Int         @id @default(autoincrement())
+  billNo       String      @unique @db.VarChar(20)
+  // Unique: an admission can only be finalized once.
+  admissionId  Int         @unique
+  admission    IpAdmission @relation(fields: [admissionId], references: [id])
+  dischargeAt  DateTime
+  daysStay     Int
+  chargesTotal Decimal     @db.Decimal(12, 2)
+  doctorTotal  Decimal     @db.Decimal(12, 2)
+  gross        Decimal     @db.Decimal(12, 2)
+  discount     Decimal     @db.Decimal(12, 2)
+  advance      Decimal     @db.Decimal(12, 2)
+  payable      Decimal     @db.Decimal(12, 2)
+  refund       Decimal     @db.Decimal(12, 2)
+  mode         PaymentMode
+  paidAt       DateTime
+  createdById  Int
+  createdBy    User        @relation(fields: [createdById], references: [id])
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+
+  charges       FinalBillCharge[]
+  doctorCharges FinalBillDoctor[]
+
+  @@index([dischargeAt])
+  @@index([paidAt])
+}
+
+model FinalBillCharge {
+  id     Int       @id @default(autoincrement())
+  billId Int
+  bill   FinalBill @relation(fields: [billId], references: [id], onDelete: Cascade)
+  head   String    @db.VarChar(40)
+  amount Decimal   @db.Decimal(12, 2)
+
+  @@unique([billId, head])
+}
+
+model FinalBillDoctor {
+  id       Int       @id @default(autoincrement())
+  billId   Int
+  bill     FinalBill @relation(fields: [billId], references: [id], onDelete: Cascade)
+  doctorId Int
+  doctor   Doctor    @relation(fields: [doctorId], references: [id])
+  amount   Decimal   @db.Decimal(12, 2)
+}
+
+model Counter {
+  key   String @id @db.VarChar(40)
+  value Int
+}
+
+model AuditLog {
+  id        Int      @id @default(autoincrement())
+  userId    Int?
+  user      User?    @relation(fields: [userId], references: [id])
+  action    String   @db.VarChar(60)
+  entity    String   @db.VarChar(60)
+  entityId  String?  @db.VarChar(40)
+  detail    Json?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}

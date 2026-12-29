@@ -1,0 +1,110 @@
+@import "tailwindcss";
+
+:root {
+  --background: #f3f6fb;
+  --surface: #ffffff;
+  --surface-muted: #f6f8fc;
+  --foreground: #182f4b;
+  --muted: #566a80;
+  --border: #dce5ef;
+  --brand: #194b77;
+  --accent: #c4206b;
+  --accent-strong: #a91e5c;
+  --accent-soft: #fcebf3;
+  --danger: #b42318;
+  --danger-soft: #fdecea;
+  --warning: #9a6700;
+  --warning-soft: #fff6e0;
+  --sidebar: #103456;
+  --sidebar-foreground: #d1dfed;
+  --sidebar-active: #28547b;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-brand: var(--brand);
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-soft: var(--accent-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-active: var(--sidebar-active);
+  --font-sans: var(--font-inter);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+}
+
+@layer components {
+  .card {
+    @apply rounded-xl border border-border bg-surface shadow-[0_3px_16px_rgba(24,56,89,0.05)];
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-border bg-surface px-3 py-2 text-sm font-medium text-foreground transition-colors hover:border-brand/30 hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-60;
+  }
+  .btn-primary {
+    @apply border-accent bg-accent text-white shadow-sm hover:border-accent-strong hover:bg-accent-strong;
+  }
+  .btn-danger {
+    @apply border-danger bg-surface text-danger hover:bg-danger-soft;
+  }
+  .btn-sm {
+    @apply px-2 py-1 text-xs;
+  }
+  .input {
+    @apply w-full min-w-0 rounded-lg border border-border bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted/70 focus:border-accent focus:outline-2 focus:outline-accent/25 disabled:bg-surface-muted aria-invalid:border-danger;
+  }
+  .label {
+    @apply mb-1.5 block text-sm font-medium text-foreground;
+  }
+  .table {
+    @apply w-full border-collapse text-sm;
+  }
+  .table th {
+    @apply border-b border-border bg-surface-muted px-3 py-2.5 text-left text-xs font-semibold tracking-wide text-muted uppercase;
+  }
+  .table td {
+    @apply border-b border-border px-3 py-2.5 align-middle;
+  }
+  .table tbody tr:hover {
+    @apply bg-surface-muted;
+  }
+  .table .num {
+    @apply text-right tabular-nums;
+  }
+  .link {
+    @apply font-medium text-accent-strong underline underline-offset-2 hover:text-accent;
+  }
+  .badge {
+    @apply inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #fff;
+  }
+  .print-doc {
+    box-shadow: none !important;
+    border: none !important;
+    padding: 0 !important;
+  }
+  .print-area {
+    box-shadow: none !important;
+    border: none !important;
+  }
+}

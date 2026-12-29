@@ -1,0 +1,11 @@
+<div>
+	<table class="table table-condensed table-bordered table-striped" cellspacing="0" rules="all" border="1" id="ctl00_ContentPlaceHolder1_gvDetails" style="border-collapse:collapse;">
+		<caption>
+			<span style='font-family:Calibri; color:green;font-size:18px;font-weight:700;'>Discharged InDoor Patient Report ( From 01-01-1900 to 29-12-2026) </span><br/><span style='color:red;font-size:18px;font-weight:700;font-family:Calibri;'> Patient Name : All </span>
+		</caption><tr style="font-weight:bold;color:white !important;">
+			<th scope="col" style="color:Black;background-color:#DADDDA;font-size:Small;font-weight:bold;white-space:nowrap;">Sl No.</th><th scope="col" style="color:Black;background-color:#DADDDA;font-size:Small;font-weight:bold;width:130px;white-space:nowrap;">Bill Number</th><th scope="col" style="color:Black;background-color:#DADDDA;font-size:Small;font-weight:bold;white-space:nowrap;">Patient Name</th><th scope="col" style="color:Black;background-color:#DADDDA;font-size:Small;font-weight:bold;white-space:nowrap;">Date Of Discharge</th><th scope="col" style="color:Black;background-color:#DADDDA;font-size:Small;font-weight:bold;white-space:nowrap;">Payment Date</th><th scope="col" style="color:Black;background-color:#DADDDA;font-size:Small;font-weight:bold;white-space:nowrap;">Total</th><th scope="col" style="color:Black;background-color:#DADDDA;font-size:Small;font-weight:bold;white-space:nowrap;">Refund</th><th scope="col" style="color:Black;background-color:#DADDDA;font-size:Small;font-weight:bold;white-space:nowrap;">Discount</th><th scope="col" style="color:Black;background-color:#DADDDA;font-size:Small;font-weight:bold;white-space:nowrap;">Advance</th><th scope="col" style="color:Black;background-color:#DADDDA;font-size:Small;font-weight:bold;white-space:nowrap;">Payable</th><th scope="col" style="color:Black;background-color:#DADDDA;font-size:Small;font-weight:bold;white-space:nowrap;">Payment Mode</th>
+		</tr><tr>
+			<td colspan="11">No Data Found...</td>
+		</tr>
+	</table>
+</div>
