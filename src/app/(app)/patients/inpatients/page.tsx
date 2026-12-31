@@ -62,6 +62,7 @@ export default async function InpatientsPage({ searchParams }: PageProps<"/patie
               {!selected && <SelectField name="gender" label="Gender" options={options(GENDER_LABELS)} required />}
               <Field name="mobile" label="Mobile" inputMode="numeric" maxLength={10} defaultValue={selected?.mobile} required />
             </div>
+            <Field name="email" label="Email (optional)" type="email" maxLength={254} defaultValue={selected?.email ?? ""} />
             <div className="grid gap-3 sm:grid-cols-[180px_minmax(0,1fr)]">
               <SelectField
                 name="guardianRelation"

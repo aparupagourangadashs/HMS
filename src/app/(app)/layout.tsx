@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { CircleHelp, KeyRound, LogOut } from "lucide-react";
 import { NavigationProvider, NavigationToggle, PageIdentity, Sidebar } from "@/components/Sidebar";
+import { Calculator } from "@/components/Calculator";
 import { requirePage } from "@/lib/session";
 import { can, NAV } from "@/lib/permissions";
 import { ROLE_LABELS } from "@/lib/labels";
@@ -34,6 +35,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
                   <p className="mt-1 text-xs text-muted">{ROLE_LABELS[user.role]}</p>
                 </div>
               </div>
+              <Calculator />
               <Link href="/account/password" className="btn btn-sm min-h-11 min-w-11 sm:min-h-0 sm:min-w-0" title="Change password">
                 <KeyRound className="size-4" aria-hidden />
                 <span className="sr-only sm:not-sr-only">Password</span>

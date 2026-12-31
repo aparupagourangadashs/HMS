@@ -37,11 +37,13 @@ export async function saveDoctor(_s: ActionState, data: FormData): Promise<Actio
     const name = form.text("name", "Doctor name", { required: true });
     const departmentId = form.int("departmentId", "Department");
     const mobile = form.mobile("mobile", false) || null;
+    const email = form.optional("email", "Email address", 254)?.toLowerCase() ?? null;
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) form.errors.email = "Enter a valid email address.";
     const pan = form.optional("pan", "PAN", 10)?.toUpperCase() ?? null;
     if (pan && !/^[A-Z]{5}\d{4}[A-Z]$/.test(pan)) form.errors.pan = "Enter a valid 10-character PAN.";
     const specialization = form.optional("specialization", "Specialization");
     form.check();
-    const values = { name, departmentId, mobile, pan, specialization };
+    const values = { name, departmentId, mobile, email, pan, specialization };
     await prisma.$transaction(async (tx) => {
       const saved = id
         ? await tx.doctor.update({ where: { id }, data: values })
@@ -160,8 +162,12 @@ export async function saveUser(_s: ActionState, data: FormData): Promise<ActionS
     const id = form.optionalInt("id");
     const name = form.text("name", "Name", { required: true });
     const username = form.text("username", "Username", { required: !id, max: 60 }).toLowerCase();
+    const email = form.optional("email", "Email address", 254)?.toLowerCase() ?? null;
     if (!id && username && !/^[a-z0-9._-]{3,60}$/.test(username)) {
       form.errors.username = "Use 3–60 letters, numbers, dots, dashes or underscores.";
+    }
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      form.errors.email = "Enter a valid email address.";
     }
     const gender = form.optionalChoice("gender", GENDERS);
     const role = form.choice("role", "Role", ROLES);
@@ -172,21 +178,31 @@ export async function saveUser(_s: ActionState, data: FormData): Promise<ActionS
     if (id === user.id && role !== "ADMIN") {
       throw new UserError("You can't remove your own administrator role.");
     }
+    const oldEmail = id ? (await prisma.user.findUnique({ where: { id }, select: { email: true } }))?.email : null;
     const passwordHash = password ? await bcrypt.hash(password, 12) : undefined;
+    const emailChanged = Boolean(id && oldEmail !== email);
     await prisma.$transaction(async (tx) => {
       const saved = id
         ? await tx.user.update({
             where: { id },
             data: {
               name,
+              email,
               gender,
               role,
               ...(passwordHash ? { passwordHash, sessionVersion: { increment: 1 } } : {}),
             },
           })
-        : await tx.user.create({ data: { name, username, gender, role, passwordHash: passwordHash! } });
+        : await tx.user.create({ data: { name, username, email, gender, role, passwordHash: passwordHash! } });
+      if (id && (emailChanged || passwordHash)) {
+        await tx.passwordResetToken.updateMany({
+          where: { userId: saved.id },
+          data: { usedAt: new Date() },
+        });
+      }
       await audit(tx, user.id, id ? "UPDATE" : "CREATE", "User", saved.id, {
         role,
+        emailConfigured: Boolean(email),
         passwordReset: Boolean(id && passwordHash),
       });
     });
@@ -231,6 +247,9 @@ export async function setActive(_s: ActionState, data: FormData): Promise<Action
       };
       const extra = entity === "user" && !active ? { sessionVersion: { increment: 1 } } : {};
       await delegate.update({ where: { id }, data: { active, ...extra } });
+      if (entity === "user" && !active) {
+        await tx.passwordResetToken.updateMany({ where: { userId: id }, data: { usedAt: new Date() } });
+      }
       await audit(tx, user.id, active ? "ACTIVATE" : "DEACTIVATE", entity, id);
     });
     revalidatePath(PATHS[entity]);

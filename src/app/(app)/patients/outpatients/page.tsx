@@ -49,6 +49,7 @@ export default async function OutpatientsPage({ searchParams }: PageProps<"/pati
               {!selected && <SelectField name="gender" label="Gender" options={options(GENDER_LABELS)} required />}
               <Field name="mobile" label="Mobile" inputMode="numeric" maxLength={10} defaultValue={selected?.mobile} required />
             </div>
+            <Field name="email" label="Email (optional)" type="email" maxLength={254} defaultValue={selected?.email ?? ""} />
             <Field name="address" label="Address (optional)" defaultValue={selected?.address ?? ""} />
             <SelectField name="doctorId" label="Consulting doctor" options={doctors} required />
             <Field name="visitAt" label="Visit date and time" type="datetime-local" defaultValue={toDateTimeInput(new Date())} required />

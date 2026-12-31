@@ -46,6 +46,27 @@ body {
   color: var(--foreground);
 }
 
+.ambient-lines {
+  stroke: rgb(255 255 255 / 42%);
+  stroke-width: 1.25;
+  animation: ambient-drift 28s ease-in-out infinite alternate;
+}
+
+@keyframes ambient-drift {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(9px, -5px, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ambient-lines {
+    animation: none;
+  }
+}
+
 @layer components {
   .card {
     @apply rounded-xl border border-border bg-surface shadow-[0_3px_16px_rgba(24,56,89,0.05)];

@@ -7,6 +7,7 @@ import { addDays, dayRange, startOfDay, toDateInput } from "@/lib/dates";
 import { formatMoney, toPaise, type Paise } from "@/lib/money";
 import { Card, EmptyState, Notice, Stat } from "@/components/ui";
 import { DateRangeFilter } from "@/components/filters";
+import { AmbientLines } from "@/components/AmbientLines";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
@@ -65,6 +66,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
   return (
     <>
       <div className="relative mb-6 overflow-hidden rounded-2xl bg-gradient-to-br from-[#10365b] via-[#1a5280] to-[#633e89] px-7 py-7 text-white shadow-sm">
+        <AmbientLines className="-right-12 top-0 h-full w-[70%] min-w-[380px]" />
         <div className="pointer-events-none absolute -top-20 right-6 size-60 rounded-full bg-white/10 blur-3xl" aria-hidden />
         <div className="relative flex flex-wrap items-center justify-between gap-6">
           <div>

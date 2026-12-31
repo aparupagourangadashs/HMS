@@ -15,6 +15,7 @@ export const PERMISSIONS = {
   discharge: ["ADMIN", "ACCOUNTANT"],
   finalBillModify: ["ADMIN"],
   reports: ["ADMIN", "ACCOUNTANT"],
+  campaigns: ["ADMIN", "RECEPTIONIST"],
 } as const satisfies Record<string, readonly Role[]>;
 
 export type Permission = keyof typeof PERMISSIONS;
@@ -30,7 +31,8 @@ export type NavIcon =
   | "advances"
   | "billing"
   | "discharge"
-  | "reports";
+  | "reports"
+  | "campaigns";
 
 export type NavSection = {
   title: string;
@@ -88,6 +90,12 @@ export const NAV: NavSection[] = [
     icon: "reports",
     permission: "reports",
     links: [{ href: "/reports", label: "All reports" }],
+  },
+  {
+    title: "Communications",
+    icon: "campaigns",
+    permission: "campaigns",
+    links: [{ href: "/campaigns", label: "Campaigns" }],
   },
   {
     title: "Masters",

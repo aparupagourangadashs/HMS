@@ -38,6 +38,7 @@ export default async function DoctorsPage({ searchParams }: PageProps<"/masters/
               <Field name="name" label="Doctor name" defaultValue={editing?.name} required />
               <SelectField name="departmentId" label="Department" options={deptOptions} defaultValue={editing?.departmentId} required />
               <Field name="specialization" label="Specialization" defaultValue={editing?.specialization ?? ""} />
+              <Field name="email" label="Email (optional)" type="email" maxLength={254} defaultValue={editing?.email ?? ""} />
               <div className="grid grid-cols-2 gap-3">
                 <Field name="mobile" label="Mobile (optional)" inputMode="numeric" maxLength={10} defaultValue={editing?.mobile ?? ""} />
                 <Field name="pan" label="PAN (optional)" maxLength={10} defaultValue={editing?.pan ?? ""} className="input uppercase" />

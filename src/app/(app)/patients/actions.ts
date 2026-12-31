@@ -18,6 +18,7 @@ type PatientInput = {
   age: number;
   gender: Gender;
   mobile: string;
+  email: string | null;
   address: string | null;
   guardianRelation: Relation | null;
   guardianName: string | null;
@@ -26,12 +27,15 @@ type PatientInput = {
 
 function readPatient(form: Form, withGuardian: boolean): PatientInput {
   const patientId = form.optionalInt("patientId");
+  const email = form.optional("email", "Email address", 254)?.toLowerCase() ?? null;
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) form.errors.email = "Enter a valid email address.";
   return {
     patientId,
     name: patientId ? "" : form.text("name", "Patient name", { required: true }),
     age: form.int("age", "Age", { min: 0, max: 120 }),
     gender: patientId ? ("MALE" as Gender) : form.choice("gender", "Gender", GENDERS),
     mobile: form.mobile("mobile"),
+    email,
     address: form.optional("address", "Address", 255),
     guardianRelation: withGuardian ? form.optionalChoice("guardianRelation", RELATIONS) : null,
     guardianName: withGuardian ? form.optional("guardianName", "Guardian name") : null,
@@ -47,6 +51,7 @@ async function resolvePatient(tx: Tx, input: PatientInput, user: CurrentUser) {
     const changes = {
       age: input.age,
       mobile: input.mobile,
+      email: input.email,
       address: input.address ?? existing.address,
       guardianRelation: input.guardianRelation ?? existing.guardianRelation,
       guardianName: input.guardianName ?? existing.guardianName,
@@ -71,6 +76,7 @@ async function resolvePatient(tx: Tx, input: PatientInput, user: CurrentUser) {
       age: input.age,
       gender: input.gender,
       mobile: input.mobile,
+      email: input.email,
       address: input.address,
       guardianRelation: input.guardianRelation,
       guardianName: input.guardianName,
